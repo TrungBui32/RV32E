@@ -31,7 +31,7 @@
   "GRT_ALLOW_CONGESTION": true,
   "GRT_ADJUSTMENT": 0.15,
   "CTS_APPLY_NDR": "none",
-  "EXTRA_EXCLUDED_CELLS": ["gf180mcu_fd_sc_mcu7t5v0__dlyb*"],
+  "EXTRA_EXCLUDED_CELLS": ["gf180mcu_fd_sc_mcu7t5v0__dly*"],
   "IO_PIN_H_LENGTH": 2,
   "IO_PIN_V_LENGTH": 2,
   "PDN_VPITCH": 38.87,
