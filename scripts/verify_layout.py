@@ -8,6 +8,18 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--run',type=Path,default=Path('runs/wokwi'))
 p.add_argument('--pdk-root',type=Path,help='Override the matching PDK location when moving artifacts')
 a=p.parse_args();run=a.run.resolve();final=run/'final'
+metrics=json.loads((final/'metrics.json').read_text())
+electrical=['timing__setup_vio__count','timing__hold_vio__count',
+ 'design__max_slew_violation__count','design__max_cap_violation__count',
+ 'timing__unannotated_net_filtered__count']
+corners=[f'{rc}_{pvt}' for rc in ['nom','min','max']
+ for pvt in ['tt_025C_3v30','ss_125C_3v00','ff_n40C_3v60']]
+required=electrical+['magic__drc_error__count','design__lvs_error__count',
+ 'antenna__violating__nets','route__drc_errors']
+required += [f'{k}__corner:{c}' for k in electrical for c in corners]
+missing=[k for k in required if k not in metrics]
+bad={k:metrics[k] for k in required if k in metrics and metrics[k]!=0}
+if missing or bad:raise SystemExit(f'Extracted signoff incomplete or failed: missing={missing}, violations={bad}')
 expected='76fd03a5b3f83f2dedb358d35bf6daa1874f5e4c'
 revision=subprocess.check_output(['git','-c','safe.directory='+str(ROOT/'tt'),'-C','tt','rev-parse','HEAD'],text=True).strip()
 if revision!=expected:raise SystemExit(f'Expected support tools {expected}, found {revision}')
