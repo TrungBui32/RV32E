@@ -1,42 +1,32 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# RV32E on Tiny Tapeout GF180
 
-# Tiny Tapeout Verilog Project Template
+This project ports the multicycle RV32E ASIC to Tiny Tapeout GF180MCU-D using the 3.3 V seven-track standard-cell library. The original SKY130 repository remains separate. Experimental measurements are kept in local `runs/` artifacts and reported separately.
 
-- [Read the documentation for project](docs/info.md)
+- RV32E with Zicsr/Zifencei, 16 integer registers, one outstanding instruction.
+- Multicycle controller, one register-file read port, shared ALU, iterative shifts.
+- M-mode only; direct traps, MRET, timer/external interrupts and a small CSR bank.
+- No hardware multiply/divide, atomics, compressed instructions, PMP, MMU, cache or predictor.
+- External 8 MiB SPI PSRAM, UART boot, one-byte UART receive mailbox.
+- One-shot countdown timer and GPIO for software-driven Ethernet SPI.
+- Target clock 10 MHz; the selected Tiny Tapeout footprint is configured in `info.yaml`.
 
-## What is Tiny Tapeout?
+The optional `EMBEDDED=0` CPU parameter exists only to validate common RV32I datapaths with upstream tests; the ASIC always instantiates the 16-register configuration.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+```sh
+python3 scripts/build_firmware.py
+python3 scripts/test_minimal.py
+python3 -m pip install -r test/requirements.txt
+(cd test && make -f Makefile.spi && make)
+bash scripts/test_peripherals.sh
+```
 
-To learn more and get started, visit https://tinytapeout.com.
+Use a bare-metal GCC toolchain with RV32E/ILP32E support. The build helper handles older implicit versus newer explicit Zicsr/Zifencei ISA names.
 
-## Set up your Verilog project
+For common-datapath upstream tests:
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+```sh
+python3 scripts/test_minimal.py --upstream \
+  --riscv-tests /path/to/riscv-tests --riscv-env /path/to/riscv-test-env/p
+```
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
-
-## Enable GitHub actions to build the results page
-
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
-
-## Resources
-
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+See [hardware/boot details](docs/info.md) and [verification commands](docs/validation.md). This is an experimental branch, not a tapeout submission. The original ASIC branch remains separate.

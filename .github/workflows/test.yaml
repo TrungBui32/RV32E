@@ -11,7 +11,7 @@ jobs:
 
       - name: Install iverilog
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
 
       # Set Python up and install cocotb
       - name: Setup python
@@ -23,23 +23,32 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
+      - name: Rebuild firmware and run units
+        run: |
+          python scripts/build_firmware.py
+          git diff --exit-code -- src/boot_rom.v test/smoke.hex
+          python scripts/test_minimal.py
+          bash scripts/test_peripherals.sh
+
       - name: Run tests
         run: |
           cd test
+          make -f Makefile.spi
+          python -m cocotb_tools.check_results results.xml
           make clean
           make
           # make will return success even if the tests fail, so check results.xml for failed tests
           python -m cocotb_tools.check_results results.xml
 
       - name: Test Summary
-        uses: test-summary/action@v2.4
+        uses: test-summary/action@v2.6
         with:
           paths: "test/results.xml"
         if: always()
 
       - name: upload waveform and test results
         if: success() || failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v6
         with:
           name: test-results
           path: |

@@ -14,4 +14,7 @@ jobs:
           submodules: recursive
 
       - name: Build docs
-        uses: TinyTapeout/tt-gds-action/docs@ttgf26c
+        uses: TinyTapeout/tt-gds-action/docs@ttgf26g
+        with:
+          pdk: gf180mcuD
+          tools-ref: 76fd03a5b3f83f2dedb358d35bf6daa1874f5e4c
