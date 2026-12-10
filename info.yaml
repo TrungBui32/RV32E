@@ -1,9 +1,9 @@
 project:
   title: Minimal RV32E multicycle
-  author: TrungBui32
+  author: Bui The Trung (TrungBui32)
   discord: ''
-  description: Experimental M-mode RV32E with UART boot, PSRAM, timer and Ethernet
-    GPIO
+  description: M-mode RV32E microcontroller with UART boot, external SPI PSRAM,
+    timer and GPIO
   language: Verilog
   clock_hz: 10000000
   tiles: 3x4

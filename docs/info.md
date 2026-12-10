@@ -1,6 +1,8 @@
-# Minimal RV32E ASIC experiment
+# Minimal RV32E multicycle microcontroller
 
 ## How it works
+
+This design targets Tiny Tapeout GF 26g on GF180MCU-D, using a 3x4 tile footprint and a 10 MHz clock. It combines an RV32E CPU, UART boot ROM, external SPI PSRAM interface, timer and GPIO.
 
 A multicycle RV32E CPU executes fixed-width 32-bit instructions. Its 16-register file has one read port; the ALU serves arithmetic, addresses, branch targets and PC stepping. Shifts execute one bit per cycle. Register x0 is zero; software initializes the other registers. The memory interface permits one outstanding request and keeps its payload stable until the response is accepted.
 
